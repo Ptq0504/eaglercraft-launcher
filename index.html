@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eaglercraft Launcher</title>
+  <style>
+    :root {
+      --bg: #111317;
+      --panel: #1b1f26;
+      --panel-2: #242a33;
+      --border: #323a46;
+      --text: #f3f5f7;
+      --muted: #9aa4b2;
+      --green: #3c8527;
+      --green-hover: #499e30;
+      --green-dark: #2a631c;
+      --accent: #55ff55;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .launcher {
+      width: 100%;
+      max-width: 680px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .banner {
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 45%, #1b263b 100%);
+      padding: 28px 28px 24px;
+      border-bottom: 3px solid #2a631c;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(85, 255, 85, 0.3);
+      margin-bottom: 10px;
+    }
+
+    .banner h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+
+    .banner p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #d8e2dc;
+    }
+
+    .body {
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .version-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .version-card {
+      background: var(--panel-2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .version-card:hover {
+      border-color: #5b687c;
+      transform: translateY(-1px);
+    }
+
+    .version-card.active {
+      border-color: var(--accent);
+      background: rgba(60, 133, 39, 0.16);
+      box-shadow: 0 0 0 1px rgba(85, 255, 85, 0.25);
+    }
+
+    .version-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .version-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cfd7e3;
+    }
+
+    .version-card.active .version-tag {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .version-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .select-wrap label {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    select {
+      flex: 1;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .mode-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mode-toggle input {
+      accent-color: var(--green);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .launch-btn {
+      flex: 1;
+      min-width: 200px;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-bottom: 4px solid var(--green-dark);
+      border-radius: 10px;
+      padding: 16px 24px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    .launch-btn:hover {
+      background: var(--green-hover);
+    }
+
+    .launch-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .secondary-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: #2f3744;
+    }
+
+    /* Fullscreen Game Overlay */
+    .game-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 9999;
+      flex-direction: column;
+    }
+
+    .game-view.open {
+      display: flex;
+    }
+
+    .game-bar {
+      height: 44px;
+      background: #14171c;
+      border-bottom: 1px solid #2b323d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 10px;
+    }
+
+    .game-bar-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e5e7eb;
+    }
+
+    .game-bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bar-btn {
+      background: #242a33;
+      color: #f3f5f7;
+      border: 1px solid #394250;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .bar-btn:hover {
+      background: #323a46;
+    }
+
+    .bar-btn.danger {
+      background: #7f1d1d;
+      border-color: #991b1b;
+    }
+
+    .bar-btn.danger:hover {
+      background: #991b1b;
+    }
+
+    .game-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <main class="launcher">
+    <header class="banner">
+      <div class="badge">Web Minecraft Launcher</div>
+      <h1>Eaglercraft Launcher</h1>
+      <p>Chọn phiên bản Minecraft Eaglercraft bên dưới rồi nhấn <strong>LAUNCH</strong> để chơi ngay.</p>
+    </header>
+
+    <section class="body">
+      <div>
+        <div class="section-label">Chọn phiên bản (Version)</div>
+        <div class="version-grid" id="versionGrid">
+          <button type="button" class="version-card active" data-version="26.2">
+            <div class="version-title">
+              <span>Eaglercraft 26.2</span>
+              <span class="version-tag">Mới</span>
+            </div>
+            <div class="version-desc">Bản Eaglercraft 26.2 đầy đủ (eaglercraft-26.2.html)</div>
+          </button>
+
+          <button type="button" class="version-card" data-version="1.20">
+            <div class="version-title">
+              <span>Eaglercraft 1.20 Client</span>
+              <span class="version-tag">1.20</span>
+            </div>
+            <div class="version-desc">Bản Eaglercraft 1.20 Client nhẹ, tải nhanh</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="select-wrap">
+          <label for="versionSelect">Phiên bản:</label>
+          <select id="versionSelect">
+            <option value="26.2">Eaglercraft 26.2</option>
+            <option value="1.20">Eaglercraft 1.20 Client</option>
+          </select>
+        </div>
+
+        <label class="mode-toggle" title="Mở game trong tab mới toàn màn hình">
+          <input type="checkbox" id="newTabToggle" />
+          <span>Mở trong tab mới</span>
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="launch-btn" id="launchBtn">▶ LAUNCH GAME</button>
+        <button type="button" class="secondary-btn" id="openTabBtn">Mở Tab Mới</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="game-view" id="gameView">
+    <div class="game-bar">
+      <div class="game-bar-title" id="gameTitle">Đang chạy Eaglercraft...</div>
+      <div class="game-bar-actions">
+        <button type="button" class="bar-btn" id="fullscreenBtn">⛶ Toàn màn hình</button>
+        <button type="button" class="bar-btn" id="popoutBtn">↗ Mở tab mới</button>
+        <button type="button" class="bar-btn danger" id="closeGameBtn">✕ Thoát game</button>
+      </div>
+    </div>
+    <iframe id="gameFrame" class="game-frame" allow="fullscreen; pointer-lock; autoplay; gamepad"></iframe>
+  </div>
+
+  <script>
+    const VERSIONS = {
+      "26.2": {
+        name: "Eaglercraft 26.2",
+        url: "./eaglercraft-26.2.html"
+      },
+      "1.20": {
+        name: "Eaglercraft 1.20 Client",
+        url: "./eaglercraft-1.20.html"
+      }
+    };
+
+    const cards = document.querySelectorAll(".version-card");
+    const selectEl = document.getElementById("versionSelect");
+    const newTabToggle = document.getElementById("newTabToggle");
+    const launchBtn = document.getElementById("launchBtn");
+    const openTabBtn = document.getElementById("openTabBtn");
+    const gameView = document.getElementById("gameView");
+    const gameFrame = document.getElementById("gameFrame");
+    const gameTitle = document.getElementById("gameTitle");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const popoutBtn = document.getElementById("popoutBtn");
+    const closeGameBtn = document.getElementById("closeGameBtn");
+
+    let currentVersion = "26.2";
+
+    function setVersion(ver) {
+      currentVersion = ver;
+      selectEl.value = ver;
+      cards.forEach((c) => {
+        c.classList.toggle("active", c.dataset.version === ver);
+      });
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => setVersion(card.dataset.version));
+    });
+
+    selectEl.addEventListener("change", (e) => setVersion(e.target.value));
+
+    function launchGame(forceNewTab = false) {
+      const info = VERSIONS[currentVersion];
+      if (!info) return;
+
+      if (forceNewTab || newTabToggle.checked) {
+        window.open(info.url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      gameTitle.textContent = "Đang chạy: " + info.name;
+      gameFrame.src = info.url;
+      gameView.classList.add("open");
+    }
+
+    launchBtn.addEventListener("click", () => launchGame(false));
+    openTabBtn.addEventListener("click", () => launchGame(true));
+
+    popoutBtn.addEventListener("click", () => {
+      const info = VERSIONS[currentVersion];
+      if (info) window.open(info.url, "_blank", "noopener,noreferrer");
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (gameFrame.requestFullscreen) {
+        gameFrame.requestFullscreen();
+      } else if (gameView.requestFullscreen) {
+        gameView.requestFullscreen();
+      }
+    });
+
+    closeGameBtn.addEventListener("click", () => {
+      gameView.classList.remove("open");
+      gameFrame.src = "about:blank";
+    });
+  </script>
+</body>
+</html>
